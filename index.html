@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sanrio Plushie Quest · Balanced Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #f9e3ef, #ffdceb);
+            background-attachment: fixed;
+            font-family: 'Segoe UI', 'Quicksand', 'Poppins', system-ui, -apple-system, sans-serif;
+            padding: 10px;
+        }
+
+        .game-layout {
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .shop-panel {
+            background: rgba(255, 245, 250, 0.96);
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ffd0df;
+        }
+        .shop-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #b5456b;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .coin-display {
+            background: #ffe5b4;
+            border-radius: 50px;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #b75a3a;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .shop-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 8px;
+            border: 1px solid #ffc0d0;
+            text-align: center;
+        }
+        .shop-item-name {
+            font-weight: bold;
+            color: #c25578;
+            font-size: 0.8rem;
+        }
+        .shop-item-price {
+            font-size: 0.7rem;
+            color: #e88faa;
+            margin: 4px 0;
+        }
+        .buy-btn {
+            background: #ffb7cc;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #632a44;
+            cursor: pointer;
+            font-size: 0.75rem;
+            width: 100%;
+        }
+        .buy-btn:active { transform: scale(0.96); background: #ff9bb8; }
+
+        .game-container {
+            background: rgba(255, 250, 252, 0.96);
+            backdrop-filter: blur(4px);
+            border-radius: 1.8rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border: 1px solid #ffd0df;
+            overflow: hidden;
+        }
+        .game-header {
+            background: #ffb7cc;
+            padding: 10px 12px;
+            text-align: center;
+        }
+        .game-header h1 {
+            font-size: 1.3rem;
+            color: white;
+        }
+        .sub {
+            color: #fff0f3;
+            font-size: 0.6rem;
+            margin-top: 3px;
+        }
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            background: #fff7fa;
+            padding: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-bottom: 1px solid #ffd9e6;
+        }
+        .stat-badge {
+            background: #fff0f6;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #b5456b;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stat-badge span { font-size: 1rem; color: #e86f92; font-weight: bold; }
+        
+        .game-board {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .plushie-card {
+            aspect-ratio: 1 / 1;
+            background: white;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #ffd4e2;
+            padding: 4px;
+        }
+        .plushie-card:active { transform: scale(0.97); background: #fef5f8; }
+        .plushie-image {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff3f7;
+            border-radius: 50px;
+        }
+        .plushie-image img { max-width: 38px; max-height: 38px; }
+        .plushie-name { font-size: 0.55rem; margin-top: 3px; color: #c25578; font-weight: 600; text-align: center; }
+        
+        .message-area {
+            margin: 8px 12px 12px;
+            background: #fff0f6;
+            border-radius: 40px;
+            padding: 8px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #be5a7a;
+            min-height: 50px;
+        }
+        .action-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 12px 15px;
+        }
+        .reset-btn, .clear-highscore-btn {
+            border: none;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .reset-btn:active, .clear-highscore-btn:active { transform: scale(0.96); }
+        .reset-btn { background: #ffc0d6; color: #782a48; }
+        .clear-highscore-btn { background: #f3dfe8; color: #a5506e; }
+
+        .collection-panel {
+            background: rgba(255, 245, 250, 0.96);
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ffd0df;
+        }
+        .collection-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #b5456b;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .trophy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .trophy-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #ffe0ea;
+        }
+        .trophy-item.unlocked { border-color: #ffb347; background: #fff9e6; }
+        .trophy-icon { width: 35px; height: 35px; background: #f5e6ec; border-radius: 50px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .trophy-icon img { width: 28px; height: 28px; }
+        .trophy-info { flex: 1; min-width: 0; }
+        .trophy-name { font-weight: bold; color: #9e4b6b; font-size: 0.7rem; }
+        .trophy-progress { font-size: 0.55rem; color: #e291b0; }
+        .trophy-badge { font-size: 1rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+<div class="game-layout">
+    <div class="shop-panel">
+        <div class="shop-title">🛍️ Plushie Shop 🧸</div>
+        <div class="coin-display">💰 Coins: <span id="coinAmount">0</span></div>
+        <div class="shop-grid" id="shopList"></div>
+        <div style="font-size: 10px; text-align: center; margin-top: 8px; color:#c06e8a;">✨ permanent heart upgrades ✨</div>
+    </div>
+
+    <div class="game-container">
+        <div class="game-header">
+            <h1>🎀 Sanrio Plushie Quest 🧸</h1>
+            <div class="sub">❤️ 50 lives · +5 per level · +10 gold per level</div>
+        </div>
+        <div class="stats-panel">
+            <div class="stat-badge">💗 Score <span id="scoreValue">0</span></div>
+            <div class="stat-badge">❤️ Lives <span id="livesValue">50</span></div>
+            <div class="stat-badge">⭐ Level <span id="levelValue">1</span></div>
+            <div class="stat-badge">🏆 Best <span id="highScoreValue">0</span></div>
+        </div>
+        <div class="game-board" id="gameBoard"></div>
+        <div class="message-area" id="messageBox">✨ tap any card to start matching! ✨</div>
+        <div class="action-area">
+            <button class="reset-btn" id="resetGameBtn">🔄 New Game</button>
+            <button class="clear-highscore-btn" id="clearHighScoreBtn">✨ Reset Best</button>
+        </div>
+    </div>
+
+    <div class="collection-panel">
+        <div class="collection-title">🏆 Trophy Board 🎀</div>
+        <div id="trophyList" class="trophy-grid"></div>
+    </div>
+</div>
+
+<script>
+(function(){
+    // ----- SANRIO CHARACTERS (8 plushies) -----
+    const getPlushieSVG = (type) => {
+        const icons = {
+            kitty: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23FFE0F0' stroke='%23E8A0B5' stroke-width='2'/%3E%3Cpath d='M30 40 L35 35 L40 40' fill='%23FFB7C5' stroke='%23AF6180' stroke-width='1.5'/%3E%3Cpath d='M60 40 L65 35 L70 40' fill='%23FFB7C5' stroke='%23AF6180' stroke-width='1.5'/%3E%3Ccircle cx='38' cy='48' r='3' fill='%238B3A5E'/%3E%3Ccircle cx='62' cy='48' r='3' fill='%238B3A5E'/%3E%3Cpath d='M45 62 Q50 70 55 62' stroke='%23B85C7C' fill='none' stroke-width='2'/%3E%3Crect x='44' y='25' width='12' height='8' fill='%23FF6F91' rx='2'/%3E%3C/svg%3E",
+            melody: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23FFE4F2' stroke='%23E597B2' stroke-width='2'/%3E%3Cpolygon points='50,15 58,28 72,28 62,38 67,52 50,42 33,52 38,38 28,28 42,28' fill='%23FFB7CD'/%3E%3Ccircle cx='36' cy='50' r='4' fill='%238B3A5E'/%3E%3Ccircle cx='64' cy='50' r='4' fill='%238B3A5E'/%3E%3Cpath d='M44 64 Q50 68 56 64' fill='none' stroke='%23C0678A' stroke-width='2'/%3E%3C/svg%3E",
+            cinnamon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23DFF7FF' stroke='%2399C6D9' stroke-width='2'/%3E%3Ccircle cx='35' cy='47' r='6' fill='%23FFC0CB'/%3E%3Ccircle cx='65' cy='47' r='6' fill='%23FFC0CB'/%3E%3Ccircle cx='35' cy='47' r='2.5' fill='white'/%3E%3Ccircle cx='65' cy='47' r='2.5' fill='white'/%3E%3Cpath d='M45 62 Q50 74 55 62' fill='%23F4A3BD' stroke='%23B15D7A' stroke-width='1.5'/%3E%3Cellipse cx='50' cy='33' rx='12' ry='10' fill='%23FFB3C6'/%3E%3C/svg%3E",
+            pompom: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23FFF2D7' stroke='%23D9B48B' stroke-width='2'/%3E%3Ccircle cx='36' cy='52' r='5' fill='%23552D0A'/%3E%3Ccircle cx='64' cy='52' r='5' fill='%23552D0A'/%3E%3Crect x='44' y='65' width='12' height='10' fill='%23D9A066' rx='3'/%3E%3Cpath d='M33 40 L67 40' stroke='%23AD6B35' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E",
+            kuromi: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23F2E0F0' stroke='%23B684A1' stroke-width='2'/%3E%3Cpath d='M28 38 L38 48 L28 58' fill='%23FF99BB' stroke='%23A65377' stroke-width='1.5'/%3E%3Cpath d='M72 38 L62 48 L72 58' fill='%23FF99BB' stroke='%23A65377' stroke-width='1.5'/%3E%3Ccircle cx='39' cy='54' r='3' fill='%23331122'/%3E%3Ccircle cx='61' cy='54' r='3' fill='%23331122'/%3E%3Cpath d='M47 70 L53 70' stroke='%238C5C7A' stroke-width='2'/%3E%3C/svg%3E",
+            twinstars: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23E4F6FF' stroke='%239BC7DE' stroke-width='2'/%3E%3Cpolygon points='50,20 55,35 70,35 58,45 63,60 50,50 37,60 42,45 30,35 45,35' fill='%23FFD966'/%3E%3Ccircle cx='40' cy='48' r='3.5' fill='%23475E6B'/%3E%3Ccircle cx='60' cy='48' r='3.5' fill='%23475E6B'/%3E%3Cpath d='M44 62 Q50 68 56 62' stroke='%237FA6B8' fill='none' stroke-width='2'/%3E%3C/svg%3E",
+            chococat: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23F9E5C1' stroke='%23CDA47E' stroke-width='2'/%3E%3Ccircle cx='35' cy='45' r='5' fill='%234C2F1D'/%3E%3Ccircle cx='65' cy='45' r='5' fill='%234C2F1D'/%3E%3Cpath d='M45 58 L55 58' stroke='%23845C3A' stroke-width='3'/%3E%3Crect x='46' y='30' width='8' height='12' fill='%23995E2E' rx='2'/%3E%3C/svg%3E",
+            keroppi: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23C4E6A7' stroke='%2385B668' stroke-width='2'/%3E%3Ccircle cx='35' cy='48' r='5' fill='%233A5C27'/%3E%3Ccircle cx='65' cy='48' r='5' fill='%233A5C27'/%3E%3Cpath d='M48 62 Q50 70 52 62' fill='%236B9E4B'/%3E%3C/svg%3E"
+        };
+        return icons[type];
+    };
+
+    const characters = [
+        { id: 0, name: "Hello Kitty", img: getPlushieSVG('kitty') },
+        { id: 1, name: "My Melody", img: getPlushieSVG('melody') },
+        { id: 2, name: "Cinnamoroll", img: getPlushieSVG('cinnamon') },
+        { id: 3, name: "Pompompurin", img: getPlushieSVG('pompom') },
+        { id: 4, name: "Kuromi", img: getPlushieSVG('kuromi') },
+        { id: 5, name: "Little Twin Stars", img: getPlushieSVG('twinstars') },
+        { id: 6, name: "Chococat", img: getPlushieSVG('chococat') },
+        { id: 7, name: "Keroppi", img: getPlushieSVG('keroppi') }
+    ];
+
+    // ----- TROPHY MILESTONES (8 milestones, one per plushie) -----
+    const trophyMilestones = [
+        { name: "Hello Kitty", target: 100 },
+        { name: "My Melody", target: 250 },
+        { name: "Cinnamoroll", target: 500 },
+        { name: "Pompompurin", target: 750 },
+        { name: "Kuromi", target: 1000 },
+        { name: "Little Twin Stars", target: 1500 },
+        { name: "Chococat", target: 3000 },
+        { name: "Keroppi", target: 5000 }
+    ];
+
+    // ----- PERSISTENT DATA -----
+    let coins = 0;
+    let matchCounts = {};
+    let unlockedTrophies = {};
+
+    function loadPersistent() {
+        try {
+            const saved = localStorage.getItem("sanrio_balanced_v2");
+            if (saved) {
+                const data = JSON.parse(saved);
+                coins = data.coins || 0;
+                matchCounts = data.matchCounts || {};
+                unlockedTrophies = data.unlockedTrophies || {};
+            }
+        } catch(e) {}
+        characters.forEach(c => { if (matchCounts[c.name] === undefined) matchCounts[c.name] = 0; });
+        updateCoinUI();
+        renderTrophies();
+    }
+    function savePersistent() {
+        localStorage.setItem("sanrio_balanced_v2", JSON.stringify({ coins, matchCounts, unlockedTrophies }));
+    }
+    function addCoins(amount) { coins += amount; updateCoinUI(); savePersistent(); }
+    function spendCoins(amount) { if (coins >= amount) { coins -= amount; updateCoinUI(); savePersistent(); return true; } return false; }
+    function updateCoinUI() { document.getElementById('coinAmount').innerText = coins; }
+
+    function checkAndUnlockTrophies() {
+        let anyNew = false;
+        for (let i = 0; i < trophyMilestones.length; i++) {
+            const milestone = trophyMilestones[i];
+            const currentCount = matchCounts[milestone.name] || 0;
+            if (currentCount >= milestone.target && !unlockedTrophies[milestone.name]) {
+                unlockedTrophies[milestone.name] = true;
+                anyNew = true;
+                setMessage(`🎉🏆 TROPHY UNLOCKED! ${milestone.name} - ${milestone.target} matches! 🏆🎉`, true);
+            }
+        }
+        if (anyNew) {
+            savePersistent();
+            renderTrophies();
+        }
+    }
+
+    function addMatchToCounter(plushieName) {
+        matchCounts[plushieName] = (matchCounts[plushieName] || 0) + 1;
+        savePersistent();
+        checkAndUnlockTrophies();
+        renderTrophies();
+    }
+
+    function renderTrophies() {
+        const container = document.getElementById('trophyList');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < trophyMilestones.length; i++) {
+            const m = trophyMilestones[i];
+            const count = matchCounts[m.name] || 0;
+            const unlocked = unlockedTrophies[m.name] || false;
+            const progressPercent = Math.min(100, Math.floor((count / m.target) * 100));
+            const div = document.createElement('div');
+            div.className = `trophy-item ${unlocked ? 'unlocked' : ''}`;
+            div.innerHTML = `
+                <div class="trophy-icon">🏆</div>
+                <div class="trophy-info">
+                    <div class="trophy-name">${m.name}</div>
+                    <div class="trophy-progress">${count}/${m.target} matches</div>
+                </div>
+                <div class="trophy-badge">${unlocked ? '✓' : `${progressPercent}%`}</div>
+            `;
+            container.appendChild(div);
+        }
+    }
+
+    // ----- GAME STATE -----
+    let gameCards = [];
+    let currentScore = 0;
+    let lives = 50;
+    let level = 1;
+    let gameActive = true;
+    let lockBoard = false;
+    let firstCard = null;
+    let secondCard = null;
+    let matchTimeout = null;
+
+    const boardEl = document.getElementById('gameBoard');
+    const scoreSpan = document.getElementById('scoreValue');
+    const livesSpan = document.getElementById('livesValue');
+    const levelSpan = document.getElementById('levelValue');
+    const highScoreSpan = document.getElementById('highScoreValue');
+    const messageDiv = document.getElementById('messageBox');
+
+    function updateStatsUI() {
+        scoreSpan.innerText = currentScore;
+        livesSpan.innerText = lives;
+        levelSpan.innerText = level;
+        let best = 0;
+        try { best = parseInt(localStorage.getItem("sanrio_best_score_balanced")) || 0; } catch(e) {}
+        highScoreSpan.innerText = best;
+    }
+
+    function setMessage(msg, isCute = false) {
+        messageDiv.innerHTML = msg + (isCute ? ' ✨' : '');
+    }
+
+    function buildDeck() {
+        let deck = [];
+        characters.forEach(char => {
+            deck.push({ id: Math.random(), charId: char.id, name: char.name, img: char.img, matched: false, flipped: false, element: null });
+            deck.push({ id: Math.random(), charId: char.id, name: char.name, img: char.img, matched: false, flipped: false, element: null });
+        });
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+    }
+
+    function updateCardUI(card) {
+        const el = card.element;
+        if (!el) return;
+        if (card.matched || card.flipped) {
+            el.innerHTML = `<div class="plushie-image"><img src="${card.img}" alt="${card.name}"></div><div class="plushie-name">${card.name}</div>`;
+            el.style.background = card.matched ? "#fffcf4" : "#ffffff";
+        } else {
+            el.innerHTML = `<div class="plushie-image" style="font-size: 1.8rem; background:#ffe4ed;">❓</div><div class="plushie-name">???</div>`;
+            el.style.background = "#fcf0f5";
+        }
+    }
+
+    function renderBoard() {
+        if (!boardEl) return;
+        boardEl.innerHTML = '';
+        gameCards.forEach(card => {
+            const div = document.createElement('div');
+            div.className = 'plushie-card';
+            card.element = div;
+            updateCardUI(card);
+            div.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!gameActive || lockBoard || card.matched || card.flipped) return;
+                if (firstCard && secondCard) return;
+                card.flipped = true;
+                updateCardUI(card);
+                if (!firstCard) {
+                    firstCard = card;
+                } else if (!secondCard && firstCard !== card) {
+                    secondCard = card;
+                    if (firstCard.charId === secondCard.charId) {
+                        currentScore += 10;
+                        updateStatsUI();
+                        addMatchToCounter(firstCard.name);
+                        const coinsEarned = Math.floor(currentScore / 100) - Math.floor((currentScore - 10) / 100);
+                        if (coinsEarned > 0) {
+                            addCoins(coinsEarned * 10);
+                            setMessage(`🎀 MATCH! +10 pts, +${coinsEarned * 10} coins! 🎀`, true);
+                        } else {
+                            setMessage(`🎀 MATCH! ${firstCard.name} +10 points! 🎀`, true);
+                        }
+                        firstCard.matched = true;
+                        secondCard.matched = true;
+                        updateCardUI(firstCard);
+                        updateCardUI(secondCard);
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+                        const allMatched = gameCards.every(c => c.matched === true);
+                        if (allMatched) {
+                            gameActive = false;
+                            lockBoard = true;
+                            level++;
+                            lives += 5;
+                            addCoins(10);
+                            updateStatsUI();
+                            setMessage(`🎉 LEVEL ${level}! +5 hearts +10 gold! (${lives} lives, ${coins} coins) 🎉`, true);
+                            gameCards = buildDeck();
+                            firstCard = null;
+                            secondCard = null;
+                            lockBoard = false;
+                            gameActive = true;
+                            renderBoard();
+                        }
+                    } else {
+                        lives--;
+                        updateStatsUI();
+                        setMessage(`😢 mismatch -1 life (${firstCard.name} ✖ ${secondCard.name})`, false);
+                        if (lives <= 0) {
+                            gameActive = false;
+                            lockBoard = true;
+                            let best = 0;
+                            try { best = parseInt(localStorage.getItem("sanrio_best_score_balanced")) || 0; } catch(e) {}
+                            if (currentScore > best) {
+                                try { localStorage.setItem("sanrio_best_score_balanced", currentScore); } catch(e) {}
+                            }
+                            updateStatsUI();
+                            setMessage(`💔 GAME OVER! Score: ${currentScore}, Level ${level}. Press New Game.`, false);
+                        } else {
+                            lockBoard = true;
+                            if (matchTimeout) clearTimeout(matchTimeout);
+                            matchTimeout = setTimeout(() => {
+                                if (firstCard && !firstCard.matched) firstCard.flipped = false;
+                                if (secondCard && !secondCard.matched) secondCard.flipped = false;
+                                if (firstCard) updateCardUI(firstCard);
+                                if (secondCard) updateCardUI(secondCard);
+                                firstCard = null;
+                                secondCard = null;
+                                lockBoard = false;
+                                matchTimeout = null;
+                            }, 600);
+                        }
+                    }
+                }
+            });
+            boardEl.appendChild(div);
+        });
+    }
+
+    function fullReset() {
+        if (matchTimeout) clearTimeout(matchTimeout);
+        currentScore = 0;
+        lives = 50;
+        level = 1;
+        gameActive = true;
+        lockBoard = false;
+        firstCard = null;
+        secondCard = null;
+        gameCards = buildDeck();
+        updateStatsUI();
+        renderBoard();
+        setMessage(`✨ Fresh start! 50 hearts. +5 hearts +10 gold per level! ✨`, true);
+    }
+
+    // ----- PERMANENT SHOP UPGRADES (adds to starting lives permanently) -----
+    let permanentBonusLives = 0;
+
+    function loadPermanentBonus() {
+        try {
+            const saved = localStorage.getItem("sanrio_permanent_bonus");
+            if (saved) permanentBonusLives = parseInt(saved) || 0;
+        } catch(e) {}
+    }
+    function savePermanentBonus() {
+        localStorage.setItem("sanrio_permanent_bonus", permanentBonusLives);
+    }
+    function addPermanentBonus(amount, cost) {
+        if (coins >= cost) {
+            spendCoins(cost);
+            permanentBonusLives += amount;
+            savePermanentBonus();
+            setMessage(`✨ Permanent upgrade! +${amount} starting lives (total bonus: +${permanentBonusLives}) ✨`, true);
+        } else {
+            setMessage(`❌ Need ${cost} coins for permanent +${amount} lives!`, false);
+        }
+    }
+
+    function initShop() {
+        const shopContainer = document.getElementById('shopList');
+        if (!shopContainer) return;
+        const items = [
+            { name: "❤️ Permanent +5", price: 200, value: 5 },
+            { name: "❤️ Permanent +10", price: 350, value: 10 },
+            { name: "❤️ Permanent +15", price: 500, value: 15 },
+            { name: "❤️ Permanent +20", price: 650, value: 20 }
+        ];
+        shopContainer.innerHTML = '';
+        items.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'shop-item';
+            div.innerHTML = `<div class="shop-item-name">${item.name}</div><div class="shop-item-price">💰 ${item.price}</div><button class="buy-btn">Buy</button>`;
+            const btn = div.querySelector('.buy-btn');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                addPermanentBonus(item.value, item.price);
+            });
+            shopContainer.appendChild(div);
+        });
+    }
+
+    // Override fullReset to include permanent bonus lives
+    const originalFullReset = fullReset;
+    window.fullReset = function() {
+        if (matchTimeout) clearTimeout(matchTimeout);
+        currentScore = 0;
+        lives = 50 + permanentBonusLives;
+        level = 1;
+        gameActive = true;
+        lockBoard = false;
+        firstCard = null;
+        secondCard = null;
+        gameCards = buildDeck();
+        updateStatsUI();
+        renderBoard();
+        setMessage(`✨ Fresh start! ${lives} hearts (${50} base + ${permanentBonusLives} bonus). +5 hearts +10 gold per level! ✨`, true);
+    };
+    fullReset();
+
+    document.getElementById('resetGameBtn')?.addEventListener('click', () => fullReset());
+    document.getElementById('clearHighScoreBtn')?.addEventListener('click', () => {
+        if (confirm("Reset high score?")) {
+            try { localStorage.setItem("sanrio_best_score_balanced", 0); } catch(e) {}
+            updateStatsUI();
+            setMessage("High score reset!", true);
+        }
+    });
+
+    loadPersistent();
+    loadPermanentBonus();
+    initShop();
+    renderTrophies();
+    fullReset();
+})();
+</script>
+</body>
+</html>
